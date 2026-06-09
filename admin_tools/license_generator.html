@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مولّد رموز ONLINE مدى الحياة</title>
+  <style>
+    body{margin:0;background:#151222;color:#f7f4ff;font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+    .wrap{max-width:760px;margin:0 auto;padding:24px}
+    .card{background:#211b35;border:1px solid #4d3e75;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    h1{margin:0 0 8px;font-size:26px;color:#ffffff}
+    .note{color:#cfc7e8;font-size:14px;margin-bottom:18px}
+    label{display:block;margin-top:14px;margin-bottom:6px;font-weight:bold}
+    input{box-sizing:border-box;width:100%;border:1px solid #745aa8;border-radius:14px;background:#151222;color:#fff;padding:14px;font-size:18px;direction:ltr;text-align:left}
+    button{width:100%;margin-top:18px;border:0;border-radius:14px;background:#b994ff;color:#201a33;padding:14px;font-size:18px;font-weight:bold;cursor:pointer}
+    .out{margin-top:18px;background:#120f1d;border:1px dashed #b994ff;border-radius:14px;padding:18px;direction:ltr;text-align:center;font-size:24px;font-weight:bold;color:#fff;word-break:break-all}
+    .warn{margin-top:16px;background:#3b1e24;border:1px solid #7b3b47;border-radius:14px;padding:12px;color:#ffdbe1;font-size:14px}
+    .small{font-size:13px;color:#cfc7e8;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>مولّد رموز ONLINE مدى الحياة</h1>
+      <div class="note">هذه الأداة خاصة بالإدارة فقط. لا ترسل هذا الملف لأي زبون. الزبون يرسل لك كود الطلب، وأنت تولّد له رمز تفعيل يعمل على جهازه فقط.</div>
+      <label>كود الطلب من تطبيق الزبون</label>
+      <input id="requestCode" placeholder="REQ-ABCD-1234-EF56" autocomplete="off">
+      <button onclick="generateCode()">توليد رمز التفعيل مدى الحياة</button>
+      <div id="output" class="out">ONL-LIFE-----</div>
+      <button onclick="copyCode()" style="background:#2e2942;color:#fff">نسخ الرمز</button>
+      <div class="warn">تنبيه: هذا الرمز مرتبط بكود الطلب. لا يعمل على جهاز آخر؛ لأن كل جهاز يملك كود طلب مختلف.</div>
+      <div class="small">طريقة العمل: العميل يفتح تطبيق ONLINE ← يرسل لك كود الطلب ← تلصقه هنا ← تضغط توليد ← ترسل له الرمز الناتج.</div>
+    </div>
+  </div>
+<script>
+const SECRET = 'ONLINE_V14_PRIVATE_LIFETIME_SECRET_776901570';
+function normalize(v){ return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,''); }
+async function sha256Hex(text){
+  if (!window.crypto || !crypto.subtle) throw new Error('المتصفح لا يدعم التشفير. افتح الملف بمتصفح Chrome حديث.');
+  const data = new TextEncoder().encode(text);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+async function buildLifetimeCode(requestCode){
+  const req = normalize(requestCode);
+  if (req.length < 8) throw new Error('أدخل كود طلب صحيح من التطبيق.');
+  const seed = SECRET + '|' + req + '|LIFETIME|ONLINE|V14';
+  let h = (await sha256Hex(seed)).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  while (h.length < 12) h += '0';
+  return 'ONL-LIFE-' + h.substring(0,4) + '-' + h.substring(4,8) + '-' + h.substring(8,12);
+}
+async function generateCode(){
+  const out = document.getElementById('output');
+  try { out.textContent = await buildLifetimeCode(document.getElementById('requestCode').value); }
+  catch(e){ out.textContent = e.message; }
+}
+function copyCode(){
+  const text = document.getElementById('output').textContent;
+  if (!text || text.indexOf('ONL-LIFE-') !== 0) return;
+  navigator.clipboard && navigator.clipboard.writeText(text);
+  alert('تم نسخ الرمز: ' + text);
+}
+</script>
+</body>
+</html>
